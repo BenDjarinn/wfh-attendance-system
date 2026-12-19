@@ -102,12 +102,12 @@ Shortcut menyalakan database, ketiga backend, dan kedua frontend dalam satu term
 ## Struktur Proyek
 
 ~~~text
-backend/               API Gateway, HR Service, dan Attendance Service
-frontend/apps/hr/      Website HRD
-frontend/apps/employee/ Website karyawan
-frontend/packages/     Komponen dan fungsi bersama
-scripts/               Setup dan shortcut menjalankan proyek
-docker-compose.yml     Konfigurasi seluruh layanan
+backend/                 API Gateway, HR Service, dan Attendance Service
+frontend/apps/hr/        Website HRD
+frontend/apps/employee/  Website karyawan
+frontend/packages/       Komponen dan fungsi bersama
+scripts/                 Setup dan shortcut menjalankan proyek
+docker-compose.yml       Konfigurasi seluruh layanan
 ~~~
 
 Panduan lebih lanjut: [backend](backend/README.md) · [frontend](frontend/README.md).
