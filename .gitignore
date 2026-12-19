@@ -1,0 +1,18 @@
+# Local environment files at any depth; keep setup templates.
+.env
+.env.*
+!.env.example
+
+# Local databases, test artifacts, and attendance photos.
+.runtime/
+.e2e/
+uploads/
+
+# Installed dependencies and generated output at any depth.
+node_modules/
+dist/
+dist-ssr/
+generated/
+
+# Local logs.
+*.log

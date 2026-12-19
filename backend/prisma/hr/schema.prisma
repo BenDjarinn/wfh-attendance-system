@@ -1,0 +1,56 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../../generated/hr"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("HR_DATABASE_URL")
+}
+
+enum Role {
+  HR_ADMIN
+  EMPLOYEE
+}
+
+model EmployeeNipSequence {
+  id        Int @id
+  lastValue Int @default(0) @map("last_value")
+
+  @@map("employee_nip_sequences")
+}
+
+model User {
+  id           Int        @id @default(autoincrement())
+  email        String     @unique @db.VarChar(150)
+  passwordHash String     @map("password_hash") @db.VarChar(255)
+  role         Role
+  active       Boolean    @default(true)
+  employee     Employee?  @relation("Account")
+  created      Employee[] @relation("Creator")
+  updated      Employee[] @relation("Editor")
+  createdAt    DateTime   @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt    DateTime   @updatedAt @map("updated_at") @db.DateTime(3)
+
+  @@map("users")
+}
+
+model Employee {
+  id          Int      @id @default(autoincrement())
+  userId      Int      @unique @map("user_id")
+  user        User     @relation("Account", fields: [userId], references: [id], onDelete: Restrict)
+  nip         String   @unique @db.VarChar(30)
+  fullName    String   @map("full_name") @db.VarChar(150)
+  department  String   @db.VarChar(100)
+  jobTitle    String   @map("job_title") @db.VarChar(100)
+  phoneNumber String?  @map("phone_number") @db.VarChar(20)
+  joinDate    DateTime @map("join_date") @db.Date
+  createdBy   Int      @map("created_by")
+  updatedBy   Int?     @map("updated_by")
+  creator     User     @relation("Creator", fields: [createdBy], references: [id], onDelete: Restrict)
+  editor      User?    @relation("Editor", fields: [updatedBy], references: [id], onDelete: Restrict)
+  createdAt   DateTime @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.DateTime(3)
+
+  @@map("employees")
+}

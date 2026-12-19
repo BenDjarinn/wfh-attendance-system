@@ -1,0 +1,21 @@
+{
+  "name": "@absensi/auth-ui",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./api": "./src/api/auth-api.ts"
+  },
+  "peerDependencies": {
+    "react": "^19.3.1"
+  },
+  "dependencies": {
+    "@absensi/api": "^0.0.0",
+    "@absensi/forms": "0.0.0",
+    "@absensi/ui": "0.0.0",
+    "@hookform/resolvers": "7.0.22",
+    "react-hook-form": "7.93.0",
+    "zod": "4.6.7"
+  }
+}

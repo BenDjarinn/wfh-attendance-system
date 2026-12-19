@@ -1,0 +1,119 @@
+name: wfh-absensi
+
+x-db-env: &db-env
+  HR_DATABASE_URL: mysql://wfh_hr:${HR_DB_PASSWORD:?Run setup-docker-env}@mysql:3306/wfh_hr
+  ATTENDANCE_DATABASE_URL: mysql://wfh_attendance:${ATTENDANCE_DB_PASSWORD:?Run setup-docker-env}@mysql:3306/wfh_attendance
+
+x-health: &health
+  interval: 5s
+  timeout: 3s
+  retries: 30
+  start_period: 15s
+
+services:
+  mysql:
+    image: mysql:8.4
+    command: [--default-time-zone=+00:00, --character-set-server=utf8mb4, --collation-server=utf8mb4_unicode_ci]
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Run setup-docker-env}
+      HR_DB_PASSWORD: ${HR_DB_PASSWORD:?Run setup-docker-env}
+      ATTENDANCE_DB_PASSWORD: ${ATTENDANCE_DB_PASSWORD:?Run setup-docker-env}
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./backend/docker/init-databases.sh:/docker-entrypoint-initdb.d/init-databases.sh:ro
+    healthcheck:
+      <<: *health
+      test: [CMD-SHELL, 'MYSQL_PWD="$$HR_DB_PASSWORD" mysql -h127.0.0.1 -uwfh_hr wfh_hr -e "SELECT 1" >/dev/null']
+    restart: unless-stopped
+
+  migrate:
+    build: { context: ./backend, dockerfile: apps/hr-service/Dockerfile, target: build }
+    command: [npm, run, db:migrate]
+    environment: *db-env
+    depends_on:
+      mysql: { condition: service_healthy }
+    restart: 'no'
+
+  hr:
+    build: { context: ./backend, dockerfile: apps/hr-service/Dockerfile }
+    environment:
+      HR_DATABASE_URL: mysql://wfh_hr:${HR_DB_PASSWORD}@mysql:3306/wfh_hr
+      JWT_SECRET: ${JWT_SECRET:?Run setup-docker-env}
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY:?Run setup-docker-env}
+      ATTENDANCE_SERVICE_URL: http://attendance:3002
+      BIND_HOST: 0.0.0.0
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    healthcheck:
+      <<: *health
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:3001/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+    restart: unless-stopped
+
+  attendance:
+    build: { context: ./backend, dockerfile: apps/attendance-service/Dockerfile }
+    environment:
+      ATTENDANCE_DATABASE_URL: mysql://wfh_attendance:${ATTENDANCE_DB_PASSWORD}@mysql:3306/wfh_attendance
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY:?Run setup-docker-env}
+      HR_SERVICE_URL: http://hr:3001
+      BUSINESS_TIME_ZONE: ${BUSINESS_TIME_ZONE:-Asia/Jakarta}
+      PHOTO_DIR: /app/uploads
+      BIND_HOST: 0.0.0.0
+    volumes: [photos:/app/uploads]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    healthcheck:
+      <<: *health
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:3002/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+    restart: unless-stopped
+
+  gateway:
+    build: { context: ./backend, dockerfile: apps/api-gateway/Dockerfile }
+    environment:
+      HR_SERVICE_URL: http://hr:3001
+      ATTENDANCE_SERVICE_URL: http://attendance:3002
+    depends_on:
+      hr: { condition: service_healthy }
+      attendance: { condition: service_healthy }
+    healthcheck:
+      <<: *health
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:3000/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+    restart: unless-stopped
+
+  hr-web:
+    build: { context: ./frontend, dockerfile: apps/hr/Dockerfile }
+    ports: ['127.0.0.1:${HR_WEB_PORT:-8080}:80']
+    depends_on:
+      gateway: { condition: service_healthy }
+    healthcheck:
+      <<: *health
+      test: [CMD, wget, -q, --spider, http://127.0.0.1/]
+    restart: unless-stopped
+
+  employee-web:
+    build: { context: ./frontend, dockerfile: apps/employee/Dockerfile }
+    ports: ['127.0.0.1:${EMPLOYEE_WEB_PORT:-8081}:80']
+    depends_on:
+      gateway: { condition: service_healthy }
+    healthcheck:
+      <<: *health
+      test: [CMD, wget, -q, --spider, http://127.0.0.1/]
+    restart: unless-stopped
+
+  seed:
+    profiles: [demo]
+    build: { context: ./backend, dockerfile: apps/hr-service/Dockerfile }
+    command: [node, scripts/seed-demo.mjs]
+    environment:
+      HR_DATABASE_URL: mysql://wfh_hr:${HR_DB_PASSWORD}@mysql:3306/wfh_hr
+      DEMO_SEED_ENABLED: 'true'
+      DEMO_HR_EMAIL: ${DEMO_HR_EMAIL:-hr.demo@example.test}
+      DEMO_HR_PASSWORD: ${DEMO_HR_PASSWORD:-}
+      DEMO_EMPLOYEE_EMAIL: ${DEMO_EMPLOYEE_EMAIL:-karyawan.demo@example.test}
+      DEMO_EMPLOYEE_PASSWORD: ${DEMO_EMPLOYEE_PASSWORD:-}
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    restart: 'no'
+
+volumes:
+  mysql-data:
+  photos:

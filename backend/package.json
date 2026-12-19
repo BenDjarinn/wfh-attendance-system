@@ -1,0 +1,46 @@
+{
+  "name": "wfh-backend",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "db:migrate": "prisma migrate deploy --schema prisma/hr/schema.prisma && prisma migrate deploy --schema prisma/attendance/schema.prisma",
+    "db:seed": "node --env-file-if-exists=.env scripts/seed-demo.mjs",
+    "generate": "prisma generate --schema prisma/hr/schema.prisma && prisma generate --schema prisma/attendance/schema.prisma",
+    "build": "node scripts/build.mjs",
+    "start:hr": "node --env-file=.env dist/apps/hr-service/src/main.js",
+    "start:attendance": "node --env-file=.env dist/apps/attendance-service/src/main.js",
+    "start:gateway": "node --env-file=.env dist/apps/api-gateway/src/main.js",
+    "studio:hr": "prisma studio --schema prisma/hr/schema.prisma --port 5555 --hostname 127.0.0.1 --browser none",
+    "studio:attendance": "prisma studio --schema prisma/attendance/schema.prisma --port 5556 --hostname 127.0.0.1 --browser none",
+    "hr:create": "node dist/apps/hr-service/src/cli/create-hr-admin.js",
+    "test": "npm run build && node --test \"test/*.test.mjs\""
+  },
+  "dependencies": {
+    "@nestjs/common": "^11.0.0",
+    "@nestjs/core": "^11.0.0",
+    "@nestjs/jwt": "^11.0.0",
+    "@nestjs/platform-express": "^11.0.0",
+    "@nestjs/throttler": "6.8.0",
+    "@prisma/client": "6.19.3",
+    "class-transformer": "^0.5.1",
+    "class-validator": "^0.14.2",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2",
+    "sharp": "0.35.6"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.0",
+    "@types/multer": "^2.0.0",
+    "@types/node": "^22.0.0",
+    "prisma": "6.19.3",
+    "typescript": "^5.8.0"
+  },
+  "overrides": {
+    "@prisma/config": {
+      "deepmerge-ts": "8.0.2",
+      "effect": "3.22.6"
+    }
+  }
+}

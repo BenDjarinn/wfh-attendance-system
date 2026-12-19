@@ -1,0 +1,23 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../../generated/attendance"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("ATTENDANCE_DATABASE_URL")
+}
+
+model Attendance {
+  id             Int      @id @default(autoincrement())
+  employeeId     Int      @map("employee_id")
+  attendanceDate DateTime @map("attendance_date") @db.Date
+  submittedAt    DateTime @map("submitted_at") @db.DateTime(3)
+  photoKey       String   @unique @map("photo_key") @db.VarChar(191)
+  photoType      String   @map("photo_type") @db.VarChar(100)
+
+  @@unique([employeeId, attendanceDate])
+  @@index([attendanceDate, id])
+  @@index([employeeId, submittedAt])
+  @@map("attendances")
+}

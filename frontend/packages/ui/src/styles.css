@@ -1,0 +1,72 @@
+:root {
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--color-text);
+  background: var(--color-background);
+  --color-background: #f3f7fa;
+  --color-surface: #ffffff;
+  --color-text: #152b3c;
+  --color-muted: #456070;
+  --color-primary: #006b68;
+  --color-primary-hover: #004c49;
+  --color-tint: #d9edf2;
+  --color-border: #b7cbd4;
+  --color-input-border: #788e9b;
+  --color-danger: #a12626;
+  --color-success: #00635b;
+  --color-success-surface: #e2f2ec;
+  --color-neutral-surface: #e8edf1;
+  --space-1: .25rem;
+  --space-2: .5rem;
+  --space-3: .75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --radius-control: .5rem;
+  --radius-panel: .75rem;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+button, input, select { font: inherit; }
+button {
+  min-height: 48px; padding: .65rem var(--space-4); border: 1px solid transparent;
+  border-radius: var(--radius-control); background: var(--color-primary); color: var(--color-surface);
+  font-weight: 650; cursor: pointer; white-space: nowrap;
+}
+button:hover:not(:disabled) { background: var(--color-primary-hover); }
+button:disabled { opacity: .55; cursor: not-allowed; }
+.button-secondary { background: var(--color-surface); color: var(--color-primary); border-color: var(--color-border); }
+.button-secondary:hover:not(:disabled) { background: var(--color-tint); color: var(--color-primary-hover); }
+.button-link { background: transparent; color: var(--color-primary); padding-inline: 0; text-decoration: underline; white-space: normal; }
+.button-link:hover:not(:disabled) { background: transparent; color: var(--color-primary-hover); }
+input, select {
+  width: 100%; min-width: 0; min-height: 48px; padding: .65rem .85rem;
+  border: 1px solid var(--color-input-border); border-radius: var(--radius-control);
+  background-color: var(--color-surface); color: var(--color-text); caret-color: var(--color-primary);
+}
+input:disabled, select:disabled { opacity: .65; }
+select {
+  appearance: none; padding-right: 2.75rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='m4 6 4 4 4-4' stroke='%23152b3c' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-position: right 1rem center; background-size: 1rem; background-repeat: no-repeat;
+}
+input[type=file] { padding: var(--space-2); }
+input::file-selector-button { font: inherit; color: var(--color-primary); background: var(--color-tint); padding: var(--space-2); border: 0; border-radius: var(--space-1); margin-right: var(--space-2); cursor: pointer; }
+label { font-weight: 650; }
+fieldset { min-width: 0; padding: 0; margin: 0; border: 0; }
+:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 3px; }
+[tabindex="-1"]:focus { outline: none; }
+[aria-invalid="true"] { border-color: var(--color-danger); }
+.field-error, .login-error, .hr-error { color: var(--color-danger); }
+.field-error { display: block; font-weight: 400; margin: 0; }
+.form-field { display: grid; gap: var(--space-2); min-width: 0; }
+.form-stack { display: grid; gap: var(--space-4); }
+.field-help { color: var(--color-muted); font-weight: 400; }
+.app-brand { color: var(--color-primary); font-weight: 750; margin: 0; }
+.status-badge { display: inline-block; border-radius: var(--radius-control); padding: var(--space-1) var(--space-2); color: var(--color-muted); background: var(--color-neutral-surface); font-size: .875rem; font-weight: 650; white-space: nowrap; }
+.status-badge[data-active="true"], .status-success { color: var(--color-success); background: var(--color-success-surface); }
+.status-success { padding: var(--space-3); border-radius: var(--radius-control); }
+.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+::selection { background: var(--color-tint); color: var(--color-text); }
+@media (forced-colors: active) { select { appearance: auto; background-image: none; } button, .status-badge { border: 1px solid ButtonText; } }

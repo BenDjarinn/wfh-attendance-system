@@ -1,0 +1,9 @@
+.git
+.runtime
+.e2e
+.env
+**/.env
+**/node_modules
+**/dist
+**/generated
+**/uploads

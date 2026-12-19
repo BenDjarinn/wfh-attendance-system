@@ -1,0 +1,1 @@
+{"name":"@absensi/ui","version":"0.0.0","private":true,"type":"module","exports":{".":"./src/index.ts","./styles.css":"./src/styles.css"},"peerDependencies":{"react":"^19.3.1"}}

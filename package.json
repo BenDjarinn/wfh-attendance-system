@@ -1,0 +1,9 @@
+{
+  "name": "wfh-absensi-local",
+  "private": true,
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "studio": "node scripts/dev.mjs --studio"
+  },
+  "engines": { "node": ">=22" }
+}
